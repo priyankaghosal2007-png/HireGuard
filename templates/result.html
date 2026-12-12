@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Detection Result | HIREGUARD{% endblock %}
+
+{% block content %}
+<div class="section-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+  <div>
+    <h1>Detection Result #{{ analysis.id }}</h1>
+    <p>Analyzed on {{ analysis.created_at }} &middot; Engine: {{ analysis.model_name }}</p>
+  </div>
+  <div style="display:flex; gap:10px;">
+    <a href="{{ url_for('detect') }}" class="btn btn-primary btn-sm">Analyze Another Job</a>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm">View Dashboard</a>
+  </div>
+</div>
+
+{% set is_fraud = (analysis.prediction == 'Potentially Fraudulent') %}
+<div class="result-banner {% if is_fraud %}fraud{% else %}genuine{% endif %}">
+  <div>
+    <div style="font-size:0.85rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-subtle); margin-bottom:6px;">
+      Classification Verdict
+    </div>
+    <span class="badge {% if is_fraud %}badge-fraud{% else %}badge-genuine{% endif %}" style="font-size:1.15rem; padding:8px 18px;">
+      {% if is_fraud %}&#9888; Potentially Fraudulent{% else %}&#10003; Genuine{% endif %}
+    </span>
+    <p style="margin-top:10px; color:var(--text-muted); max-width:650px;">
+      <strong>{{ analysis.title }}</strong> at <strong>{{ analysis.company_name }}</strong> ({{ analysis.location }})
+    </p>
+  </div>
+
+  <div class="confidence-box">
+    <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.95rem;">
+      <span>Prediction Confidence</span>
+      <span>{{ analysis.confidence }}%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill {% if is_fraud %}fraud{% else %}genuine{% endif %}" style="width: {{ analysis.confidence }}%;"></div>
+    </div>
+    <div style="font-size:0.8rem; color:var(--text-subtle); margin-top:6px;">
+      {% if analysis.analysis_mode == 'demo_mode' %}
+      Demo Mode heuristic score (train ML model for full NLP classification)
+      {% else %}
+      Estimated fraud probability: {{ (analysis.fraud_probability * 100) | round(1) }}%
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 22px;">
+  <h2 style="font-size:1.15rem; margin-bottom:10px;">Analysis Explanation</h2>
+  <p style="color:var(--text-muted);">{{ analysis.explanation }}</p>
+</div>
+
+<div class="grid-2" style="margin-bottom: 22px;">
+  <div class="card">
+    <h2 style="font-size:1.15rem; margin-bottom:14px;">Suspicious Indicators Detected ({{ analysis.indicators | length }})</h2>
+    {% if analysis.indicators %}
+    <div class="indicator-list">
+      {% for item in analysis.indicators %}
+      <div class="indicator-item {{ item.severity }}">
+        <div class="indicator-head">
+          <span class="indicator-title">{{ item.title }}</span>
+          <span class="badge {% if item.severity == 'high' %}badge-fraud{% elif item.severity == 'medium' %}badge-medium{% else %}badge-low{% endif %}">
+            {{ item.severity | upper }}
+          </span>
+        </div>
+        <p class="indicator-detail">{{ item.detail }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p style="color:var(--success); font-weight:500;">No common recruitment scam red flags were triggered by the rule checks.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.15rem; margin-bottom:14px;">Submitted Posting Summary</h2>
+    <table>
+      <tbody>
+        <tr><th>Job Title</th><td>{{ analysis.title }}</td></tr>
+        <tr><th>Company</th><td>{{ analysis.company_name }}</td></tr>
+        <tr><th>Location</th><td>{{ analysis.location }}</td></tr>
+        <tr><th>Employment Type</th><td>{{ analysis.employment_type or 'Not specified' }}</td></tr>
+        <tr><th>Salary / Stipend</th><td>{{ analysis.salary or 'Not specified' }}</td></tr>
+        <tr>
+          <th>Website</th>
+          <td>
+            {% if analysis.company_website %}
+            <a href="{{ analysis.company_website }}" target="_blank" rel="noopener noreferrer">{{ analysis.company_website }}</a>
+            {% else %}
+            Not provided
+            {% endif %}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    {% if analysis.trust_signals %}
+    <h3 style="font-size:0.98rem; margin: 18px 0 8px; color:var(--success);">Positive Signals Observed</h3>
+    <ul class="checklist">
+      {% for sig in analysis.trust_signals %}
+      <li><span class="check-icon" style="color:var(--success);">&#10003;</span><span>{{ sig }}</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</div>
+
+<div class="disclaimer-box">
+  <strong>Important Disclaimer:</strong> HireGuard predictions are generated automatically using Machine Learning and heuristic pattern analysis. Automated results can produce false positives or false negatives and <strong>should not replace independent verification</strong>. Always verify the employer's official careers domain, avoid paying upfront fees, and protect sensitive personal or banking documents.
+</div>
+{% endblock %}

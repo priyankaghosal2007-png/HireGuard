@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+build/
+dist/
+
+# Virtual Environments
+.venv/
+venv/
+env/
+
+# Environment & Secrets
+.env
+*.local
+
+# Databases
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+!database/.gitkeep
+
+# Datasets (large CSV files should be downloaded separately)
+dataset/*.csv
+dataset/*.zip
+!dataset/README.md
+
+# Trained Model Artifacts (small <1 MB artifacts can be tracked; ignore temp/large caches)
+!models/.gitkeep
+!models/model_metrics.json
+
+# NLTK Data (downloaded at runtime or setup)
+nltk_data/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.pytest_cache/
+.ipynb_checkpoints/

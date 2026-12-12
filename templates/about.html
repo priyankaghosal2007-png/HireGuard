@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}About Project | HIREGUARD{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>About HireGuard</h1>
+  <p>AI-Based Fake Job and Internship Detection System &mdash; B.Tech Academic Project</p>
+</div>
+
+<div class="grid-2" style="margin-bottom: 22px;">
+  <div class="card">
+    <h2 style="font-size:1.15rem; margin-bottom:10px; color:var(--primary-dark);">Project Introduction</h2>
+    <p style="color:var(--text-muted);">
+      Online job portals and social networks have made job hunting faster, but they have also enabled fraudulent recruiters to post misleading job and internship advertisements. These scams frequently target college students and early-career graduates with promises of high pay, immediate joining, or remote work in exchange for upfront fees or sensitive personal data.
+    </p>
+    <p style="color:var(--text-muted); margin-top:10px;">
+      <strong>HireGuard</strong> addresses this problem by combining Natural Language Processing (NLP), supervised Machine Learning classification, and explainable risk-indicator analysis inside an accessible web platform.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.15rem; margin-bottom:10px; color:var(--primary-dark);">Project Objectives</h2>
+    <ul class="checklist">
+      <li><span class="check-icon">&#10003;</span><span>Preprocess real-world recruitment advertisements using NLTK tokenization, stopword filtering, and lemmatization.</span></li>
+      <li><span class="check-icon">&#10003;</span><span>Extract discriminative text features using TF-IDF (unigrams &amp; bigrams).</span></li>
+      <li><span class="check-icon">&#10003;</span><span>Train, evaluate, and compare Logistic Regression and Random Forest classifiers on imbalanced job data.</span></li>
+      <li><span class="check-icon">&#10003;</span><span>Surface concrete suspicious indicators alongside confidence scores and disclaimers.</span></li>
+      <li><span class="check-icon">&#10003;</span><span>Persist analysis history in SQLite with a configuration compatible with MySQL.</span></li>
+    </ul>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 22px;">
+  <h2 style="font-size:1.15rem; margin-bottom:14px; color:var(--primary-dark);">Technologies Used</h2>
+  <div class="grid-3">
+    <div>
+      <h3 style="font-size:0.98rem; margin-bottom:6px;">Backend &amp; Storage</h3>
+      <p style="color:var(--text-muted); font-size:0.92rem;">Python, Flask, SQLite (default), MySQL-compatible schema via PyMySQL, python-dotenv</p>
+    </div>
+    <div>
+      <h3 style="font-size:0.98rem; margin-bottom:6px;">Machine Learning &amp; NLP</h3>
+      <p style="color:var(--text-muted); font-size:0.92rem;">Scikit-learn, NLTK, Pandas, NumPy, TF-IDF Vectorizer, Logistic Regression, Random Forest, Joblib</p>
+    </div>
+    <div>
+      <h3 style="font-size:0.98rem; margin-bottom:6px;">Frontend &amp; Testing</h3>
+      <p style="color:var(--text-muted); font-size:0.92rem;">HTML5, CSS3, Vanilla JavaScript, Responsive Layout, Pytest automated test suite</p>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 22px;">
+  <h2 style="font-size:1.15rem; margin-bottom:12px; color:var(--primary-dark);">Working Methodology</h2>
+  <ol style="padding-left:20px; color:var(--text-muted); display:flex; flex-direction:column; gap:8px;">
+    <li><strong>Data Ingestion &amp; Cleaning:</strong> Missing values in the Kaggle Fake Job Postings dataset are handled, relevant text fields are merged, HTML/URLs are normalized, and NLTK removes stopwords and lemmatizes words.</li>
+    <li><strong>Feature Engineering:</strong> Cleaned text is converted into numerical vectors using a TF-IDF Vectorizer (15,000 max features, 1-2 n-grams).</li>
+    <li><strong>Model Training &amp; Selection:</strong> Class-balanced Logistic Regression and Random Forest models are evaluated on a stratified 80/20 split using Accuracy, Precision, Recall, F1-score, and Confusion Matrix.</li>
+    <li><strong>Inference &amp; Explainability:</strong> Submitted advertisements are scored by the persisted best model and cross-checked with rule-based scam indicators, then logged to the database.</li>
+  </ol>
+</div>
+
+{% if model_summary.metrics %}
+<div class="card">
+  <h2 style="font-size:1.15rem; margin-bottom:10px; color:var(--primary-dark);">Actual Model Evaluation Results</h2>
+  <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:14px;">
+    Dataset: <strong>{{ model_summary.metrics.dataset }}</strong> ({{ model_summary.metrics.dataset_stats.total_rows }} total rows: {{ model_summary.metrics.dataset_stats.genuine_rows }} genuine, {{ model_summary.metrics.dataset_stats.fraudulent_rows }} fraudulent) &middot; Trained: {{ model_summary.metrics.trained_at }}
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Classifier</th>
+          <th>Accuracy</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1-Score</th>
+          <th>Confusion Matrix [TN, FP / FN, TP]</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for name, m in model_summary.metrics.models.items() %}
+        <tr>
+          <td><strong>{{ name }}</strong>{% if name == model_summary.selected_model %} (Selected){% endif %}</td>
+          <td>{{ (m.accuracy * 100) | round(2) }}%</td>
+          <td>{{ (m.precision * 100) | round(2) }}%</td>
+          <td>{{ (m.recall * 100) | round(2) }}%</td>
+          <td>{{ (m.f1_score * 100) | round(2) }}%</td>
+          <td>TN={{ m.confusion_matrix.tn }}, FP={{ m.confusion_matrix.fp }}, FN={{ m.confusion_matrix.fn }}, TP={{ m.confusion_matrix.tp }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="disclaimer-box">
+  <strong>Model Training Status:</strong> Trained model artifacts are not currently present, so the application is running in transparent <strong>Demo Mode</strong>. Run <code>python train_model.py</code> after placing <code>fake_job_postings.csv</code> in <code>dataset/</code> to populate actual evaluation metrics here.
+</div>
+{% endif %}
+{% endblock %}

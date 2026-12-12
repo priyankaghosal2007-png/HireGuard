@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}HIREGUARD | AI Fake Job &amp; Internship Detection{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="hero-badge">AI &amp; NLP Recruitment Safety</span>
+    <h1>Detect Fake Jobs &amp; Fraudulent Internships Before You Apply</h1>
+    <p>
+      <strong>HIREGUARD</strong> analyzes job advertisements and internship postings using Natural Language Processing (NLTK), TF-IDF feature extraction, and Machine Learning classifiers to help students and job seekers spot suspicious recruitment scams.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('detect') }}" class="btn btn-primary">Get Started &rarr;</a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">View Dashboard</a>
+      <a href="{{ url_for('about') }}" class="btn btn-secondary">About Project</a>
+    </div>
+  </div>
+
+  <div class="hero-panel">
+    <h3>What HireGuard Inspects</h3>
+    <ul class="checklist">
+      <li><span class="check-icon">&#10003;</span><span>Linguistic scam patterns learned from real &amp; fraudulent job postings</span></li>
+      <li><span class="check-icon">&#10003;</span><span>Upfront registration, training, or security deposit fee requests</span></li>
+      <li><span class="check-icon">&#10003;</span><span>Informal WhatsApp/Telegram contact channels or free webmail addresses</span></li>
+      <li><span class="check-icon">&#10003;</span><span>Unrealistic daily/weekly payouts and high-pressure urgency tactics</span></li>
+      <li><span class="check-icon">&#10003;</span><span>Missing or suspicious company website domains</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="grid-3" style="margin-bottom: 28px;">
+  <div class="card">
+    <h3 style="margin-bottom: 8px; color: var(--primary-dark);">1. Submit Job Details</h3>
+    <p style="color: var(--text-muted); font-size: 0.94rem;">
+      Enter the job title, company name, location, salary, company website, and full job or internship description on the detection page.
+    </p>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom: 8px; color: var(--primary-dark);">2. NLP &amp; ML Analysis</h3>
+    <p style="color: var(--text-muted); font-size: 0.94rem;">
+      Text is cleaned with NLTK, transformed via TF-IDF vectorization, and evaluated by our trained classification pipeline alongside structural risk checks.
+    </p>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom: 8px; color: var(--primary-dark);">3. Explainable Verdict</h3>
+    <p style="color: var(--text-muted); font-size: 0.94rem;">
+      Receive a clear classification (<strong>Genuine</strong> or <strong>Potentially Fraudulent</strong>), prediction confidence, and exact suspicious indicators found.
+    </p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-header" style="margin-bottom: 14px;">
+    <h2>Live System Activity</h2>
+    <p>Summary of job and internship advertisements analyzed in this instance.</p>
+  </div>
+  <div class="grid-4">
+    <div class="stat-card">
+      <div class="stat-label">Total Jobs Analyzed</div>
+      <div class="stat-value blue">{{ stats.total_analyzed }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Genuine Detected</div>
+      <div class="stat-value green">{{ stats.genuine_count }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Potentially Fraudulent</div>
+      <div class="stat-value red">{{ stats.fraudulent_count }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg. Confidence</div>
+      <div class="stat-value">{{ stats.avg_confidence }}%</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

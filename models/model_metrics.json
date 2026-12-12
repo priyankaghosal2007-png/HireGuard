@@ -1,0 +1,62 @@
+{
+  "dataset": "fake_job_postings.csv",
+  "dataset_stats": {
+    "total_rows": 17880,
+    "genuine_rows": 17014,
+    "fraudulent_rows": 866
+  },
+  "train_samples": 14304,
+  "test_samples": 3576,
+  "tfidf_features": 15000,
+  "trained_at": "2026-12-12 13:11:56 UTC",
+  "selected_model": "Logistic Regression",
+  "selection_criterion": "Highest F1-score on the Fraudulent class (handles dataset class imbalance).",
+  "models": {
+    "Logistic Regression": {
+      "accuracy": 0.988,
+      "precision": 0.8533,
+      "recall": 0.9075,
+      "f1_score": 0.8796,
+      "macro_f1": 0.9366,
+      "confusion_matrix": {
+        "tn": 3376,
+        "fp": 27,
+        "fn": 16,
+        "tp": 157,
+        "matrix": [
+          [
+            3376,
+            27
+          ],
+          [
+            16,
+            157
+          ]
+        ]
+      }
+    },
+    "Random Forest": {
+      "accuracy": 0.9793,
+      "precision": 0.8898,
+      "recall": 0.6532,
+      "f1_score": 0.7533,
+      "macro_f1": 0.8713,
+      "confusion_matrix": {
+        "tn": 3389,
+        "fp": 14,
+        "fn": 60,
+        "tp": 113,
+        "matrix": [
+          [
+            3389,
+            14
+          ],
+          [
+            60,
+            113
+          ]
+        ]
+      }
+    }
+  }
+}

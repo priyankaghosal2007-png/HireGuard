@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | HIREGUARD{% endblock %}
+
+{% block content %}
+<div class="section-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+  <div>
+    <h1>Analytics Dashboard</h1>
+    <p>Overview of analyzed job and internship advertisements stored in the database.</p>
+  </div>
+  <a href="{{ url_for('detect') }}" class="btn btn-primary btn-sm">+ Analyze New Job</a>
+</div>
+
+<div class="grid-4" style="margin-bottom: 24px;">
+  <div class="stat-card">
+    <div class="stat-label">Total Jobs Analyzed</div>
+    <div class="stat-value blue">{{ stats.total_analyzed }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Genuine Postings</div>
+    <div class="stat-value green">{{ stats.genuine_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Potentially Fraudulent</div>
+    <div class="stat-value red">{{ stats.fraudulent_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Average Confidence</div>
+    <div class="stat-value">{{ stats.avg_confidence }}%</div>
+  </div>
+</div>
+
+{% if model_summary.metrics %}
+<div class="card" style="margin-bottom: 24px;">
+  <h2 style="font-size:1.15rem; margin-bottom:10px;">Active ML Model Benchmark ({{ model_summary.selected_model }})</h2>
+  <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:14px;">
+    Evaluated on {{ model_summary.metrics.test_samples }} held-out test postings from {{ model_summary.metrics.dataset }}.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Accuracy</th>
+          <th>Precision (Fraud)</th>
+          <th>Recall (Fraud)</th>
+          <th>F1-Score (Fraud)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for name, m in model_summary.metrics.models.items() %}
+        <tr>
+          <td><strong>{{ name }}</strong></td>
+          <td>{{ (m.accuracy * 100) | round(2) }}%</td>
+          <td>{{ (m.precision * 100) | round(2) }}%</td>
+          <td>{{ (m.recall * 100) | round(2) }}%</td>
+          <td>{{ (m.f1_score * 100) | round(2) }}%</td>
+          <td>
+            {% if name == model_summary.selected_model %}
+            <span class="badge badge-genuine">Selected</span>
+            {% else %}
+            <span class="badge badge-low">Evaluated</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2 style="font-size:1.15rem; margin-bottom:14px;">Recent Analysis History</h2>
+  {% if recent_analyses %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Job Title</th>
+          <th>Company</th>
+          <th>Location</th>
+          <th>Prediction</th>
+          <th>Confidence</th>
+          <th>Analyzed At</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in recent_analyses %}
+        <tr>
+          <td>{{ row.id }}</td>
+          <td><strong>{{ row.title }}</strong></td>
+          <td>{{ row.company_name }}</td>
+          <td>{{ row.location }}</td>
+          <td>
+            <span class="badge {% if row.prediction == 'Potentially Fraudulent' %}badge-fraud{% else %}badge-genuine{% endif %}">
+              {{ row.prediction }}
+            </span>
+          </td>
+          <td>{{ row.confidence }}%</td>
+          <td style="white-space:nowrap;">{{ row.created_at }}</td>
+          <td><a href="{{ url_for('result_page', analysis_id=row.id) }}" class="btn btn-secondary btn-sm">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color:var(--text-muted);">
+    No job postings have been analyzed yet. <a href="{{ url_for('detect') }}">Submit your first job advertisement</a> to see results here.
+  </p>
+  {% endif %}
+</div>
+{% endblock %}

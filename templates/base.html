@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}HIREGUARD | AI Fake Job &amp; Internship Detection{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/hireguard-logo.svg') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/hireguard-logo.svg') }}" alt="HireGuard Logo" />
+        <span>HIREGUARD</span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation">&#9776;</button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="{{ url_for('index') }}" class="{% if active_endpoint == 'index' %}active{% endif %}">Home</a></li>
+        <li><a href="{{ url_for('detect') }}" class="{% if active_endpoint == 'detect' %}active{% endif %}">Detect Job</a></li>
+        <li><a href="{{ url_for('dashboard') }}" class="{% if active_endpoint == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+        <li><a href="{{ url_for('about') }}" class="{% if active_endpoint == 'about' %}active{% endif %}">About Project</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <div class="status-strip">
+    <div class="container status-strip-inner">
+      <span class="mode-pill">
+        <span class="mode-dot {% if model_summary.mode == 'demo_mode' %}demo{% endif %}"></span>
+        Active Engine: {{ model_summary.mode_label }}
+      </span>
+      <span>AI-Based Fake Job &amp; Internship Detection System</span>
+    </div>
+  </div>
+
+  <main>
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span><strong>HIREGUARD</strong> &mdash; B.Tech Academic Project &middot; AI Fake Job &amp; Internship Detection System</span>
+      <span>Predictions are automated decision aids and do not replace independent verification.</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

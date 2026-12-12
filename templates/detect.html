@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Detect Job | HIREGUARD{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Job &amp; Internship Authenticity Analyzer</h1>
+  <p>Paste the advertisement details below to evaluate whether the posting appears Genuine or Potentially Fraudulent.</p>
+</div>
+
+<div class="card">
+  <div class="sample-bar">
+    <span>Quick Demo Presets:</span>
+    <button type="button" id="fillGenuineSample" class="btn btn-secondary btn-sm">Load Sample Genuine Internship</button>
+    <button type="button" id="fillFraudSample" class="btn btn-secondary btn-sm">Load Sample Suspicious Posting</button>
+  </div>
+
+  <div id="clientValidationError" class="disclaimer-box" style="display:none; background:#fef2f2; border-color:#fca5a5; color:#b91c1c; margin-top:0; margin-bottom:18px;"></div>
+
+  <form id="jobDetectionForm" method="POST" action="{{ url_for('detect') }}" novalidate>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="title">Job / Internship Title <span class="required-mark">*</span></label>
+        <input type="text" id="title" name="title" value="{{ form_data.title }}" placeholder="e.g., Software Engineering Intern" required maxlength="150" />
+        {% if errors.title %}<span class="field-error">{{ errors.title }}</span>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="company_name">Company Name <span class="required-mark">*</span></label>
+        <input type="text" id="company_name" name="company_name" value="{{ form_data.company_name }}" placeholder="e.g., Acme Cloud Pvt. Ltd." required maxlength="150" />
+        {% if errors.company_name %}<span class="field-error">{{ errors.company_name }}</span>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="location">Location <span class="required-mark">*</span></label>
+        <input type="text" id="location" name="location" value="{{ form_data.location }}" placeholder="e.g., Bengaluru / Remote" required maxlength="150" />
+        {% if errors.location %}<span class="field-error">{{ errors.location }}</span>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="salary">Salary / Stipend</label>
+        <input type="text" id="salary" name="salary" value="{{ form_data.salary }}" placeholder="e.g., INR 25,000 / month or $70,000 - $90,000" maxlength="100" />
+        {% if errors.salary %}<span class="field-error">{{ errors.salary }}</span>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="company_website">Company Website</label>
+        <input type="url" id="company_website" name="company_website" value="{{ form_data.company_website }}" placeholder="https://www.company.com" maxlength="250" />
+        {% if errors.company_website %}<span class="field-error">{{ errors.company_website }}</span>{% endif %}
+        <span class="field-hint">Optional, but recommended for domain verification.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="employment_type">Employment Type</label>
+        <select id="employment_type" name="employment_type">
+          {% for opt in employment_types %}
+          <option value="{{ opt }}" {% if form_data.employment_type == opt %}selected{% endif %}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group full">
+        <label for="description">Job Description <span class="required-mark">*</span></label>
+        <textarea id="description" name="description" placeholder="Paste the full job or internship description, responsibilities, qualifications, and application instructions..." required maxlength="15000">{{ form_data.description }}</textarea>
+        {% if errors.description %}<span class="field-error">{{ errors.description }}</span>{% endif %}
+        <span class="field-hint">Minimum 30 characters required for reliable NLP analysis.</span>
+      </div>
+    </div>
+
+    <div style="margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap;">
+      <button type="submit" class="btn btn-primary">Analyze Job</button>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

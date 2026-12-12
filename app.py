@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
 from typing import Any
+
+_ROOT_DIR = str(Path(__file__).resolve().parent)
+if _ROOT_DIR not in sys.path:
+    sys.path.insert(0, _ROOT_DIR)
 
 from flask import Flask, jsonify, redirect, render_template, request, url_for
 
@@ -14,7 +20,12 @@ from utils.validators import ALLOWED_EMPLOYMENT_TYPES, validate_job_submission
 
 def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     """Application factory for creating a configured HireGuard Flask app."""
-    app = Flask(__name__)
+    root_path = Path(__file__).resolve().parent
+    app = Flask(
+        __name__,
+        template_folder=str(root_path / "templates"),
+        static_folder=str(root_path / "static"),
+    )
     app.config["SECRET_KEY"] = Config.SECRET_KEY
 
     if test_config:

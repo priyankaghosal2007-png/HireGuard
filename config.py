@@ -3,11 +3,20 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from pathlib import Path
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
+
+IS_VERCEL: bool = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV") or os.getenv("NOW_REGION"))
+
+
+def _default_sqlite_path() -> Path:
+    if IS_VERCEL:
+        return Path(tempfile.gettempdir()) / "hireguard.db"
+    return BASE_DIR / "database/hireguard.db"
 
 
 class Config:
@@ -20,9 +29,11 @@ class Config:
 
     # Database settings: 'sqlite' (default) or 'mysql'
     DB_ENGINE: str = os.getenv("DB_ENGINE", "sqlite").strip().lower()
-    _sqlite_raw: str = os.getenv("SQLITE_DB_PATH", "database/hireguard.db")
+    _sqlite_raw: str | None = os.getenv("SQLITE_DB_PATH")
     SQLITE_DB_PATH: Path = (
-        Path(_sqlite_raw) if Path(_sqlite_raw).is_absolute() else BASE_DIR / _sqlite_raw
+        (Path(_sqlite_raw) if Path(_sqlite_raw).is_absolute() else BASE_DIR / _sqlite_raw)
+        if _sqlite_raw
+        else _default_sqlite_path()
     )
 
     MYSQL_CONFIG: dict[str, str | int] = {

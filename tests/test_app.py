@@ -237,3 +237,14 @@ def test_not_found_handling(client):
     api_404 = client.get("/api/nonexistent")
     assert api_404.status_code == 404
     assert api_404.get_json()["error"] == "API endpoint not found"
+
+
+def test_vercel_readonly_fallback(monkeypatch, tmp_path: Path):
+    """Verify SQLite falls back to temp dir when running under Vercel or non-writable path."""
+    import tempfile
+    import database.db as db_mod
+
+    monkeypatch.setattr(db_mod, "IS_VERCEL", True)
+    db = DatabaseManager(engine="sqlite", sqlite_path=Path("/var/task/database/hireguard.db"))
+    resolved = db._resolve_writable_sqlite_path()
+    assert resolved == Path(tempfile.gettempdir()) / "hireguard.db"

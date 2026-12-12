@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import html
+import os
 import re
+import tempfile
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import nltk
@@ -42,6 +45,10 @@ def ensure_nltk_resources(download_if_missing: bool = True) -> None:
     if _NLTK_READY:
         return
 
+    tmp_nltk_dir = str(Path(tempfile.gettempdir()) / "nltk_data")
+    if tmp_nltk_dir not in nltk.data.path:
+        nltk.data.path.append(tmp_nltk_dir)
+
     resources = [
         ("corpora/stopwords", "stopwords"),
         ("corpora/wordnet", "wordnet"),
@@ -54,7 +61,8 @@ def ensure_nltk_resources(download_if_missing: bool = True) -> None:
         except LookupError:
             if download_if_missing:
                 try:
-                    nltk.download(package_name, quiet=True)
+                    download_dir = tmp_nltk_dir if (os.getenv("VERCEL") or os.getenv("VERCEL_ENV")) else None
+                    nltk.download(package_name, download_dir=download_dir, quiet=True)
                 except Exception:
                     pass
 

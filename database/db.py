@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
+import tempfile
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
-from config import Config
+from config import IS_VERCEL, Config
 
 SQLITE_SCHEMA = """
 CREATE TABLE IF NOT EXISTS job_analyses (
@@ -66,6 +68,29 @@ class DatabaseManager:
         else:
             self.sqlite_path = Path(Config.SQLITE_DB_PATH)
         self.mysql_config = Config.MYSQL_CONFIG
+        self._initialized = False
+
+    def _resolve_writable_sqlite_path(self) -> Path:
+        """Return configured SQLite path, falling back to temp dir on read-only filesystems."""
+        fallback = Path(tempfile.gettempdir()) / "hireguard.db"
+        if IS_VERCEL and self.sqlite_path != fallback:
+            # On Vercel /var/task is read-only; prefer /tmp unless caller passed an explicit temp path.
+            try:
+                tmp_root = Path(tempfile.gettempdir()).resolve()
+                if tmp_root not in self.sqlite_path.resolve().parents:
+                    return fallback
+            except OSError:
+                return fallback
+
+        try:
+            self.sqlite_path.parent.mkdir(parents=True, exist_ok=True)
+            if not os.access(self.sqlite_path.parent, os.W_OK):
+                return fallback
+            if self.sqlite_path.exists() and not os.access(self.sqlite_path, os.W_OK):
+                return fallback
+            return self.sqlite_path
+        except OSError:
+            return fallback
 
     @contextmanager
     def connection(self) -> Iterator[Any]:
@@ -97,8 +122,8 @@ class DatabaseManager:
             finally:
                 conn.close()
         else:
-            self.sqlite_path.parent.mkdir(parents=True, exist_ok=True)
-            conn = sqlite3.connect(str(self.sqlite_path))
+            db_path = self._resolve_writable_sqlite_path()
+            conn = sqlite3.connect(str(db_path))
             conn.row_factory = sqlite3.Row
             try:
                 yield conn
@@ -118,9 +143,15 @@ class DatabaseManager:
         with self.connection() as conn:
             cursor = conn.cursor()
             cursor.execute(schema)
+        self._initialized = True
+
+    def _ensure_initialized(self) -> None:
+        if not self._initialized:
+            self.init_db()
 
     def save_analysis(self, record: dict[str, Any]) -> int:
         """Persist a job analysis record and return its generated row ID."""
+        self._ensure_initialized()
         now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
         sql = self._adapt_query(
             """
@@ -170,6 +201,7 @@ class DatabaseManager:
 
     def get_analysis_by_id(self, analysis_id: int) -> dict[str, Any] | None:
         """Fetch one saved job analysis by its primary key."""
+        self._ensure_initialized()
         sql = self._adapt_query("SELECT * FROM job_analyses WHERE id = ?")
         with self.connection() as conn:
             cursor = conn.cursor()
@@ -179,6 +211,7 @@ class DatabaseManager:
 
     def get_recent_analyses(self, limit: int = 20) -> list[dict[str, Any]]:
         """Fetch most recent job analyses ordered newest first."""
+        self._ensure_initialized()
         sql = self._adapt_query(
             "SELECT * FROM job_analyses ORDER BY id DESC LIMIT ?"
         )
@@ -190,6 +223,7 @@ class DatabaseManager:
 
     def get_dashboard_stats(self) -> dict[str, Any]:
         """Compute aggregate counts for the dashboard."""
+        self._ensure_initialized()
         sql = """
         SELECT
             COUNT(*) AS total_analyzed,
